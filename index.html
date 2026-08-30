@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6208C4">
+<title>¿Cuánto sabés de Bitcoin?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Montserrat:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --violet: #6208C4;
+    --ink: #1A1224;
+    --paper: #F6F1E8;
+    --mute: #7A7188;
+    --bar: #E4DDD0;
+    --size: 1.125rem;
+  }
+  html.dark { --ink:#F6F1E8; --paper:#140C1C; --mute:#A89BB8; --bar:#2A2036; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0b0710; }
+  body { font-family: "Source Serif 4", Georgia, serif; color: var(--ink); overscroll-behavior: none; }
+  #app {
+    max-width: 430px; margin: 0 auto; min-height: 100dvh; background: var(--paper);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .screen {
+    flex: 1; display: flex; flex-direction: column;
+    min-height: 100dvh;
+    padding: max(18px, env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));
+  }
+  .cover {
+    background: linear-gradient(160deg,#7a1ee0 0%,#6208C4 42%,#14081f 100%);
+    color: #fff; justify-content: space-between;
+    padding: 48px 28px calc(28px + env(safe-area-inset-bottom));
+  }
+  .brand { font-family: Montserrat, sans-serif; font-weight: 600; font-size: clamp(2.2rem,11vw,3.1rem); letter-spacing: -.04em; line-height: .95; }
+  .brand small { display: block; font-weight: 500; font-size: clamp(1.1rem,5.5vw,1.5rem); letter-spacing: .04em; margin: 8px 0 16px; }
+  .rule { width: 72px; height: 1px; background: #fff; margin-bottom: 14px; }
+  .deck { font-family: Fraunces, serif; font-size: 1.15rem; opacity: .92; line-height: 1.35; }
+  .cta {
+    font-family: Montserrat, sans-serif; text-transform: uppercase; letter-spacing: .14em;
+    font-size: 12px; font-weight: 600; text-align: center;
+  }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-family: Montserrat, sans-serif; font-size: 11px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--violet); font-weight: 600; margin-bottom: 12px;
+  }
+  .tools button {
+    background: none; border: 0; color: var(--ink); font-family: Montserrat, sans-serif;
+    font-size: 13px; min-height: 44px; min-width: 44px; padding: 8px 10px;
+  }
+  .hud { margin: 0 0 16px; }
+  .hud-top {
+    display: flex; justify-content: space-between;
+    font-family: Montserrat, sans-serif; font-size: 11px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--mute); margin-bottom: 7px;
+  }
+  .bar { height: 6px; background: var(--bar); border-radius: 99px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--violet); width: 0; transition: width .35s ease; }
+  .pips { display: flex; gap: 5px; margin-top: 8px; }
+  .pips i { flex: 1; height: 5px; border-radius: 99px; background: var(--bar); display: block; }
+  .pips i.on { background: var(--violet); }
+  .pips i.now { background: var(--violet); opacity: .4; }
+  .kicker {
+    font-family: Montserrat, sans-serif; font-size: 11px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--violet); margin-bottom: 8px;
+  }
+  h2 { font-family: Fraunces, serif; font-size: 1.55rem; line-height: 1.2; margin: 0 0 16px; font-weight: 600; }
+  .body { flex: 1; overflow: auto; }
+  .body p { font-size: var(--size); line-height: 1.55; margin: 0 0 1em; }
+  .pull {
+    font-family: Fraunces, serif; color: var(--violet);
+    font-size: calc(var(--size) + .15rem); line-height: 1.3;
+    border-left: 3px solid var(--violet); padding: 2px 0 2px 14px; margin: 1.1em 0;
+  }
+  html.dark .pull { color: #D4B8FF; border-color: #D4B8FF; }
+  .diff {
+    display: inline-block; font-family: Montserrat, sans-serif; font-size: 10px;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--violet);
+    border: 1px solid var(--bar); padding: 4px 8px; border-radius: 99px; margin-bottom: 10px;
+  }
+  .opts { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .opts button {
+    text-align: left; font-family: "Source Serif 4", Georgia, serif; font-size: 1.05rem;
+    line-height: 1.35; padding: 16px 14px; border: 1px solid var(--bar); border-radius: 12px;
+    background: transparent; color: var(--ink); min-height: 52px;
+  }
+  .opts button.ok { border-color: var(--violet); background: rgba(98,8,196,.1); }
+  .opts button.no { opacity: .4; }
+  .fb { margin-top: 16px; color: var(--violet); font-family: Fraunces, serif; font-size: 1.05rem; line-height: 1.35; }
+  .foot { padding-top: 16px; }
+  .nav { display: flex; gap: 10px; }
+  .nav button, .btn {
+    flex: 1; font-family: Fraunces, serif; font-size: 1.15rem; padding: 14px;
+    border: 0; background: none; color: var(--violet);
+  }
+  .nav button:disabled { opacity: .25; }
+  .levels { list-style: none; padding: 0; margin: 12px 0 0; }
+  .levels li {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 1px solid var(--bar); padding: 12px 0;
+    font-family: Fraunces, serif; font-size: 1.05rem;
+  }
+  .levels small {
+    font-family: Montserrat, sans-serif; font-size: 10px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--violet);
+  }
+  a.ext { color: var(--violet); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const BOOK = "https://diegoatorres.github.io/bitcoin-para-todos/";
+const KEY = "bpt-cuanto-sabes";
+const TOTAL = 4;
+
+const PLACE = [
+  { d: "básica", q: "Bitcoin, en una frase, es…",
+    opts: ["una empresa de California", "una red de dinero digital, sin un dueño", "la app de un banco"], ok: 1,
+    fb: "No es una compañía. Es una red. Cualquiera puede usarla, sin pedir permiso." },
+  { d: "básica", q: "¿Hace falta un banco para tener bitcoin?",
+    opts: ["Sí, siempre", "No. Podés tenerlo en una billetera propia", "Solo en Argentina"], ok: 1,
+    fb: "El banco es opcional. Por eso cambia las reglas." },
+  { d: "media", q: "¿Cuántos bitcoins van a existir, como máximo?",
+    opts: ["Ilimitados, como los pesos", "21 millones", "100 millones"], ok: 1,
+    fb: "La escasez está en el protocolo. Nadie vota imprimir más." },
+  { d: "media", q: "“Si no tenés las claves…”",
+    opts: ["no tenés los bitcoins", "da igual, el exchange te cubre", "el Estado te los guarda"], ok: 0,
+    fb: "La ideología correcta de esta industria. No hace falta arrancar por ahí, pero hay que saberlo." },
+  { d: "compleja", q: "En 1971 pasa algo que este libro no se saltea:",
+    opts: ["Se inventa Bitcoin", "Se rompe la convertibilidad del dólar al oro: el dinero pasa a ser fiat", "Nace internet"], ok: 1,
+    fb: "El dinero deja de ser un reclamo sobre algo escaso y pasa a ser una decisión de política." },
+  { d: "compleja", q: "Ethereum, respecto de Bitcoin…",
+    opts: ["lo reemplaza", "es lo mismo con otro logo", "hace otro trabajo: es una computadora que no se apaga"], ok: 2,
+    fb: "Bitcoin es el dinero. Ethereum programa reglas. No es el mismo apuesta." }
+];
+
+const LEVELS = [
+  {
+    id: 1, name: "Recién llegás",
+    book: "Empezá por el capítulo 1 del libro: por qué hablar de Bitcoin.",
+    read: {
+      h: "Una red, no una empresa",
+      html: `<p>Bitcoin es una red global de intercambio de valor. No tiene CEO. No tiene sucursal. Nadie te tiene que dar de alta.</p><p>Nació en internet, y se parece más a la electricidad que a “una app nueva”: cambia las reglas con las que se mueve la plata, no un producto de un banco.</p><blockquote class="pull">Abierta, sin permiso, y con un límite que nadie imprime.</blockquote><p>Si nunca lo tocaste, el primer paso no es “invertir”. Es entender qué es, y más adelante probar con poco: lo insuficiente para que un error te quite el sueño.</p>`
+    },
+    quiz: [
+      { q: "Bitcoin es, sobre todo…", opts: ["una empresa cotizada", "una red de dinero sin dueño", "una tarjeta prepaga"], ok: 1, fb: "Si hay un logo de compañía en el medio, eso no es Bitcoin. Es un servicio arriba." },
+      { q: "Para usarlo, ¿hay que pedir permiso?", opts: ["Sí, a un banco central", "No. La red es abierta", "Solo si vivís en el exterior"], ok: 1, fb: "Eso es lo disruptivo. El acceso no es un favor." },
+      { q: "Si nunca lo usaste, el primer paso sensato es…", opts: ["Apostar el sueldo", "Entender qué es, y probar con poco", "Comprar diez criptomonedas distintas"], ok: 1, fb: "Empezá por Bitcoin. El resto puede esperar." }
+    ]
+  },
+  {
+    id: 2, name: "Ya oíste hablar",
+    book: "El capítulo 2 del libro es para vos: historia del dinero, hasta 1971.",
+    read: {
+      h: "El dinero hace tres cosas",
+      html: `<p>Cualquier cosa que hayamos llamado dinero se juega en tres trabajos: medio de intercambio, unidad de cuenta y reserva de valor. Ninguno fue perfecto en las tres.</p><p>El papel empieza como un recibo de metal. Termina como un privilegio del Estado. En 1971 se rompe la convertibilidad del dólar al oro. El dinero pasa a ser fiat: una promesa sin respaldo metálico.</p><blockquote class="pull">Bitcoin nace en ese mundo. No “contra los bancos” en abstracto. Después de que el dinero dejó de ser un reclamo sobre algo escaso.</blockquote><p>Por eso el límite de 21 millones no es un detalle de nerd. Es la propiedad que el dinero legal ya no tiene.</p>`
+    },
+    quiz: [
+      { q: "Las tres funciones del dinero son…", opts: ["Inflación, tasas e impuestos", "Medio de intercambio, unidad de cuenta, reserva de valor", "Oro, papel y crédito"], ok: 1, fb: "Bitcoin entra a esa conversación. No la inventa." },
+      { q: "1971 importa porque…", opts: ["se funda el FMI", "el dólar deja de ser convertible a oro", "aparece la tarjeta de crédito"], ok: 1, fb: "Ahí el dinero legal se vuelve, enteramente, una decisión de política." },
+      { q: "El tope de 21 millones es…", opts: ["una meta de marketing", "escasez escrita en el protocolo", "un número que un directorio puede cambiar"], ok: 1, fb: "Si mañana pudieran fabricar el doble, lo que ahorraste ayer se licúa. Acá no pueden." }
+    ]
+  },
+  {
+    id: 3, name: "Lo usaste un poco",
+    book: "El capítulo 3 baja esto a una apuesta chica: el 1%, y por qué no es un consejo.",
+    read: {
+      h: "Una apuesta chica, no un salto",
+      html: `<p>Si se está gestando una nueva economía, es sensato hacer una pequeña apuesta. Lo suficientemente chica como para dormir. El 1% no es magia. Es un piso conservador, de 2018, en un invierno.</p><p>Esto no es asesoramiento financiero. La prueba útil no es el spreadsheet: es si te deja dormir. Si afecta el sueldo del mes, es demasiado.</p><blockquote class="pull">Si no tenés las claves, no tenés los bitcoins. No hace falta arrancar por ahí. Sí hace falta saberlo.</blockquote><p>Comprar de a poco le gana a adivinar el piso. El reloj de la oferta se mide en halvings, no en semanas.</p>`
+    },
+    quiz: [
+      { q: "El 1% es…", opts: ["un consejo de inversión", "una forma de decir: lo suficientemente chico como para dormir", "el número que todos deben copiar"], ok: 1, fb: "Si no te deja dormir, es demasiado. Punto." },
+      { q: "“No tus claves, no tus bitcoins” significa…", opts: ["que el exchange es más seguro", "que sin las claves, el reclamo es contra un tercero", "que las claves no importan"], ok: 1, fb: "Podés empezar en un cambista. El libro enseña las claves después, a propósito." },
+      { q: "Un halving es…", opts: ["una predicción de precio", "el recorte a la mitad de la emisión nueva, cada ~4 años", "una oferta del exchange"], ok: 1, fb: "No te dice cuánto va a valer. Te dice cómo se mueve el reloj de la oferta." }
+    ]
+  },
+  {
+    id: 4, name: "Lo podés explicar",
+    book: "El libro entero te va a rendir. Vas a ir rápido. El 4 es Bitcoin como moneda.",
+    read: {
+      h: "Una red que no se apaga",
+      html: `<p>Bitcoin es una plataforma digital sin dueño. Los cambios se acuerdan entre quienes participan. La información está a la vista. No hay un botón de “deshacer” en el medio.</p><p>La minería no es un videojuego. Es el mecanismo que ordena transacciones, da seguridad y suelta moneda nueva según un reloj. Prueba de trabajo: gastar energía real para que mentir salga caro.</p><blockquote class="pull">Si Bitcoin es el dinero de una nueva economía, Ethereum es el lugar donde esa economía programa reglas.</blockquote><p>No reemplaza a Bitcoin. Hace otro trabajo. La misma idea de opcionalidad, aplicada a otra primitiva. El libro, a propósito, sigue siendo un libro de Bitcoin.</p>`
+    },
+    quiz: [
+      { q: "Que la red sea “sin dueño” quiere decir…", opts: ["que nadie la usa", "que no hay un punto único de autoridad ni de ataque", "que es anónima y ilegal"], ok: 1, fb: "Consenso. Inmutabilidad. Pública. Esas tres juntas no existían en el dinero legal." },
+      { q: "La prueba de trabajo, en una frase…", opts: ["un captcha", "hace caro atacar la historia de la cadena", "es solo para mineros ricos"], ok: 1, fb: "Energía real contra una mentira barata. Por eso el registro se puede creer." },
+      { q: "Ethereum entra en esta conversación como…", opts: ["el reemplazo de Bitcoin", "la otra pieza: una computadora que no se apaga", "una memecoin más"], ok: 1, fb: "Misma hipótesis de opcionalidad. Otro trabajo. El libro no se vuelve un manual de alts." }
+    ]
+  }
+];
+
+function load() {
+  try { return Object.assign({ view: "cover", lvl: 1, start: 1, qi: 0, score: 0, done: {}, place: [] }, JSON.parse(localStorage.getItem(KEY) || "{}")); }
+  catch (e) { return { view: "cover", lvl: 1, start: 1, qi: 0, score: 0, done: {}, place: [] }; }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+let S = load();
+const app = document.getElementById("app");
+
+function go(patch) { Object.assign(S, patch); save(); render(); }
+function pct() {
+  const n = Object.keys(S.done).length + (S.view === "read" || S.view === "quiz" || S.view === "fail" ? 0.35 : 0);
+  return Math.min(100, Math.round((n / TOTAL) * 100));
+}
+function hud() {
+  const cur = S.lvl - 1;
+  const pips = LEVELS.map((lv, n) => {
+    if (S.done[lv.id]) return '<i class="on"></i>';
+    if (n === cur && S.view !== "cover" && S.view !== "place" && S.view !== "placed") return '<i class="now"></i>';
+    return '<i></i>';
+  }).join("");
+  return `<div class="hud">
+    <div class="hud-top"><span>${Object.keys(S.done).length} de ${TOTAL} niveles</span><span>${pct()}%</span></div>
+    <div class="bar"><span style="width:${pct()}%"></span></div>
+    <div class="pips">${pips}</div>
+  </div>`;
+}
+function tools() {
+  return `<button data-act="dark">◐</button>`;
+}
+function bind() {
+  app.querySelectorAll("[data-act=dark]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    document.documentElement.classList.toggle("dark");
+  });
+}
+
+function placeStart() {
+  const n = S.place.filter(Boolean).length;
+  if (n <= 2) return 1;
+  if (n <= 4) return 2;
+  if (n === 5) return 3;
+  return 4;
+}
+
+function render() {
+  const v = S.view;
+  if (v === "cover") {
+    const mid = Object.keys(S.done).length || S.lvl > 1;
+    app.innerHTML = `<section class="screen cover">
+      <div>
+        <div class="brand">¿CUÁNTO<small>SABÉS DE BITCOIN?</small></div>
+        <div class="rule"></div>
+        <div class="deck">Cuatro niveles. Si pega, subís. Si no, leés y volvés a intentar.</div>
+      </div>
+      <div>
+        <div class="cta" style="opacity:.8;margin-bottom:12px">una capa antes del libro</div>
+        <div class="cta">${mid ? "seguir" : "tocá para empezar"}</div>
+      </div>
+    </section>`;
+    app.querySelector(".screen").onclick = () => {
+      if (S.view !== "cover") return;
+      if (Object.keys(S.done).length === TOTAL) return go({ view: "done" });
+      if (mid && S.place.length === PLACE.length) return go({ view: "read" });
+      go({ view: "place", qi: 0, place: [], score: 0 });
+    };
+    return;
+  }
+  if (v === "place") {
+    const q = PLACE[S.qi];
+    app.innerHTML = `<section class="screen">
+      <div class="topbar"><span>Diagnóstico</span><div class="tools">${tools()}</div></div>
+      <div class="body">
+        <div class="kicker">Pregunta ${S.qi + 1} de ${PLACE.length}</div>
+        <span class="diff">${q.d}</span>
+        <h2>${q.q}</h2>
+        <div class="opts">${q.opts.map((o, n) => `<button data-opt="${n}">${o}</button>`).join("")}</div>
+        <div class="fb" id="fb" hidden></div>
+      </div>
+      <div class="foot"><div class="nav"><button id="next" disabled>continuar</button></div></div>
+    </section>`;
+    bind();
+    let locked = false;
+    app.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => {
+      if (locked) return;
+      locked = true;
+      const n = +b.dataset.opt;
+      const ok = n === q.ok;
+      b.classList.add(ok ? "ok" : "no");
+      const fb = app.querySelector("#fb");
+      fb.hidden = false;
+      fb.textContent = ok ? q.fb : "No. " + q.fb;
+      S.place[S.qi] = ok;
+      app.querySelector("#next").disabled = false;
+    });
+    app.querySelector("#next").onclick = () => {
+      if (S.qi < PLACE.length - 1) go({ view: "place", qi: S.qi + 1, place: S.place });
+      else {
+        const start = placeStart();
+        go({ view: "placed", start, lvl: start, qi: 0, score: 0 });
+      }
+    };
+    return;
+  }
+  if (v === "placed") {
+    const lv = LEVELS[S.start - 1];
+    const nOk = S.place.filter(Boolean).length;
+    app.innerHTML = `<section class="screen">
+      <div class="topbar"><span>Tu nivel</span><div class="tools">${tools()}</div></div>
+      ${hud()}
+      <div class="body">
+        <div class="kicker">${nOk} de ${PLACE.length} en el diagnóstico</div>
+        <h2>Arrancás en “${lv.name}”.</h2>
+        <p>No es un diploma. Es desde dónde te conviene leer. Si el texto se te hace corto, las preguntas te van a subir. Si se te hace denso, volvés a leer y reintentás.</p>
+        <ul class="levels">${LEVELS.map(l => `<li>${l.name}<small>${S.start > l.id ? "salteado" : S.start === l.id ? "ahora" : ""}</small></li>`).join("")}</ul>
+      </div>
+      <div class="foot"><div class="nav"><button id="go">leer el nivel</button></div></div>
+    </section>`;
+    bind();
+    app.querySelector("#go").onclick = () => go({ view: "read", lvl: S.start, qi: 0, score: 0 });
+    return;
+  }
+  if (v === "read") {
+    const lv = LEVELS[S.lvl - 1];
+    app.innerHTML = `<section class="screen">
+      <div class="topbar"><span>Nivel ${lv.id}</span><div class="tools">${tools()}</div></div>
+      ${hud()}
+      <div class="body">
+        <div class="kicker">${lv.name}</div>
+        <h2>${lv.read.h}</h2>
+        ${lv.read.html}
+      </div>
+      <div class="foot"><div class="nav"><button id="go">evaluarme</button></div></div>
+    </section>`;
+    bind();
+    app.querySelector("#go").onclick = () => go({ view: "quiz", qi: 0, score: 0 });
+    return;
+  }
+  if (v === "quiz") {
+    const lv = LEVELS[S.lvl - 1];
+    const q = lv.quiz[S.qi];
+    app.innerHTML = `<section class="screen">
+      <div class="topbar"><span>Nivel ${lv.id} · check</span><div class="tools">${tools()}</div></div>
+      ${hud()}
+      <div class="body">
+        <div class="kicker">Pregunta ${S.qi + 1} de ${lv.quiz.length}</div>
+        <h2>${q.q}</h2>
+        <div class="opts">${q.opts.map((o, n) => `<button data-opt="${n}">${o}</button>`).join("")}</div>
+        <div class="fb" id="fb" hidden></div>
+      </div>
+      <div class="foot"><div class="nav"><button id="next" disabled>continuar</button></div></div>
+    </section>`;
+    bind();
+    let locked = false;
+    app.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => {
+      if (locked) return;
+      locked = true;
+      const n = +b.dataset.opt;
+      const ok = n === q.ok;
+      b.classList.add(ok ? "ok" : "no");
+      const fb = app.querySelector("#fb");
+      fb.hidden = false;
+      fb.textContent = ok ? q.fb : "No. " + q.fb;
+      if (ok) S.score += 1;
+      app.querySelector("#next").disabled = false;
+    });
+    app.querySelector("#next").onclick = () => {
+      if (S.qi < lv.quiz.length - 1) go({ view: "quiz", qi: S.qi + 1, score: S.score });
+      else {
+        const done = S.score >= 2 ? Object.assign({}, S.done, { [lv.id]: true }) : S.done;
+        go({ view: S.score >= 2 ? "pass" : "fail", done });
+      }
+    };
+    return;
+  }
+  if (v === "fail") {
+    const lv = LEVELS[S.lvl - 1];
+    app.innerHTML = `<section class="screen">
+      <div class="topbar"><span>Todavía no</span><div class="tools">${tools()}</div></div>
+      ${hud()}
+      <div class="body">
+        <h2>${S.score} de 3. Volvé a leer.</h2>
+        <p>No baja de nivel. Se queda acá, lee el texto otra vez, y se reevalúa. Así está armado a propósito.</p>
+        <p class="pull">${lv.read.h}.</p>
+      </div>
+      <div class="foot"><div class="nav"><button id="go">leer de nuevo</button></div></div>
+    </section>`;
+    bind();
+    app.querySelector("#go").onclick = () => go({ view: "read", qi: 0, score: 0 });
+    return;
+  }
+  if (v === "pass") {
+    const lv = LEVELS[S.lvl - 1];
+    const nextL = S.lvl < TOTAL ? S.lvl + 1 : null;
+    app.innerHTML = `<section class="screen">
+      <div class="topbar"><span>Nivel ${lv.id}, listo</span><div class="tools">${tools()}</div></div>
+      ${hud()}
+      <div class="body">
+        <h2>${S.score} de 3. Subís.</h2>
+        <p>${lv.book}</p>
+        ${nextL ? `<p>Siguiente: <strong>${LEVELS[nextL - 1].name}</strong>. El texto se pone un poco más denso.</p>` : `<p>Cerraste los cuatro. El libro es el siguiente paso, no un premio escondido.</p>`}
+      </div>
+      <div class="foot"><div class="nav">
+        ${nextL ? `<button id="go">siguiente nivel</button>` : `<button id="go">ir al libro</button>`}
+      </div></div>
+    </section>`;
+    bind();
+    app.querySelector("#go").onclick = () => {
+      if (nextL) go({ view: "read", lvl: nextL, qi: 0, score: 0 });
+      else go({ view: "done" });
+    };
+    return;
+  }
+  if (v === "done") {
+    const lv = LEVELS[(S.start || 1) - 1];
+    app.innerHTML = `<section class="screen">
+      <div class="topbar"><span>Listo</span><div class="tools">${tools()}</div></div>
+      ${hud()}
+      <div class="body">
+        <h2>Ahora sí, el libro.</h2>
+        <p>Esta capa era para no mandarte al capítulo incorrecto. ${lv.book}</p>
+        <p><a class="ext" href="${BOOK}">Abrir Bitcoin para todos</a></p>
+        <p>Ahí hay capítulos 1 a 3, con audio y un check chico al final de cada uno.</p>
+      </div>
+      <div class="foot"><div class="nav"><button id="reset">arrancar de cero</button></div></div>
+    </section>`;
+    bind();
+    app.querySelector("#reset").onclick = () => {
+      S = { view: "cover", lvl: 1, start: 1, qi: 0, score: 0, done: {}, place: [] };
+      save(); render();
+    };
+  }
+}
+render();
+</script>
+</body>
+</html>
